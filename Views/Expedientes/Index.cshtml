@@ -1,0 +1,40 @@
+﻿@model IEnumerable<GestionExpedientes.Models.Expediente>
+
+@{
+    ViewData["Title"] = "Expedientes Académicos";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear Nuevo</a>
+    <a asp-action="PromediosPorAlumno" class="btn btn-info">Ver Promedios por Alumno</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre Completo del Alumno</th>
+            <th>Nombre de la Materia</th>
+            <th>Nota Final</th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NombreAlumno</td>
+                <td>@item.NombreMateria</td>
+                <td>@item.NotaFinal</td>
+                <td>@item.Observaciones</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.ExpedienteId" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.ExpedienteId" class="btn btn-sm btn-info">Detalles</a>
+                    <a asp-action="Delete" asp-route-id="@item.ExpedienteId" class="btn btn-sm btn-danger">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

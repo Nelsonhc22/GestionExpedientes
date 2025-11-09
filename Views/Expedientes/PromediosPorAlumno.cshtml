@@ -1,0 +1,332 @@
+﻿@model List<GestionExpedientes.Controllers.PromedioAlumno>
+
+@{
+    ViewData["Title"] = "Promedios por Alumno";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Index" class="btn btn-secondary">Volver a Expedientes</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        No hay expedientes registrados todavía. Agregue alumnos, materias y expedientes para ver los promedios.
+    </div>
+}
+else
+{
+    <!-- Tabla de promedios -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3>Tabla de Promedios</h3>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nombre Completo</th>
+                        <th>Grado</th>
+                        <th>Promedio de Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.NombreCompleto</td>
+                            <td>@item.Grado</td>
+                            <td>@item.Promedio.ToString("F2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Gráfica de Barras - Promedios por Alumno -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Gráfica: Promedios por Alumno</h3>
+                    <canvas id="graficoBarras"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Pastel - Distribución de Rendimiento -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Distribución de Rendimiento</h3>
+                    <canvas id="graficoPastel"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Leyenda</h3>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <span style="display:inline-block; width:20px; height:20px; background-color:#4CAF50; margin-right:10px;"></span>
+                            <strong>Excelente:</strong> Promedio entre 9.0 y 10.0
+                        </li>
+                        <li class="list-group-item">
+                            <span style="display:inline-block; width:20px; height:20px; background-color:#2196F3; margin-right:10px;"></span>
+                            <strong>Muy Bueno:</strong> Promedio entre 8.0 y 8.9
+                        </li>
+                        <li class="list-group-item">
+                            <span style="display:inline-block; width:20px; height:20px; background-color:#FF9800; margin-right:10px;"></span>
+                            <strong>Bueno:</strong> Promedio entre 7.0 y 7.9
+                        </li>
+                        <li class="list-group-item">
+                            <span style="display:inline-block; width:20px; height:20px; background-color:#F44336; margin-right:10px;"></span>
+                            <strong>Regular:</strong> Promedio menor a 7.0
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Líneas - Comparación de Promedios -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Comparación de Promedios</h3>
+                    <canvas id="graficoLineas"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Preparar los datos desde el servidor
+        var nombresAlumnos = [];
+        var promedios = [];
+
+        @foreach (var item in Model)
+        {
+                var nombreLimpio = System.Text.RegularExpressions.Regex.Replace(item.NombreCompleto, @"[^\u0020-\u007E\u00A0-\u00FF]", "");
+                <text>
+                nombresAlumnos.push('@Html.Raw(nombreLimpio)');
+                promedios.push(@item.Promedio.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+                </text>
+        }
+
+        // Calcular cuantos alumnos hay en cada categoria
+        var excelente = 0;
+        var muyBueno = 0;
+        var bueno = 0;
+        var regular = 0;
+
+        var i = 0;
+        while (i < promedios.length) {
+            if (promedios[i] >= 9.0) {
+                excelente = excelente + 1;
+            } else if (promedios[i] >= 8.0) {
+                muyBueno = muyBueno + 1;
+            } else if (promedios[i] >= 7.0) {
+                bueno = bueno + 1;
+            } else {
+                regular = regular + 1;
+            }
+            i = i + 1;
+        }
+
+        // GRAFICA DE BARRAS
+        var ctxBarras = document.getElementById('graficoBarras').getContext('2d');
+        var graficoBarras = new Chart(ctxBarras, {
+            type: 'bar',
+            data: {
+                labels: nombresAlumnos,
+                datasets: [{
+                    label: 'Promedio de Notas',
+                    data: promedios,
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.6)',
+                        'rgba(118, 75, 162, 0.6)',
+                        'rgba(17, 153, 142, 0.6)',
+                        'rgba(79, 172, 254, 0.6)',
+                        'rgba(240, 147, 251, 0.6)',
+                        'rgba(250, 112, 154, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(102, 126, 234, 1)',
+                        'rgba(118, 75, 162, 1)',
+                        'rgba(17, 153, 142, 1)',
+                        'rgba(79, 172, 254, 1)',
+                        'rgba(240, 147, 251, 1)',
+                        'rgba(250, 112, 154, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Promedios de cada alumno (escala de 0 a 10)',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+
+        // GRAFICA DE PASTEL
+        var ctxPastel = document.getElementById('graficoPastel').getContext('2d');
+        var graficoPastel = new Chart(ctxPastel, {
+            type: 'pie',
+            data: {
+                labels: ['Excelente (9.0-10.0)', 'Muy Bueno (8.0-8.9)', 'Bueno (7.0-7.9)', 'Regular (<7.0)'],
+                datasets: [{
+                    data: [excelente, muyBueno, bueno, regular],
+                    backgroundColor: [
+                        'rgba(76, 175, 80, 0.8)',
+                        'rgba(33, 150, 243, 0.8)',
+                        'rgba(255, 152, 0, 0.8)',
+                        'rgba(244, 67, 54, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(76, 175, 80, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(255, 152, 0, 1)',
+                        'rgba(244, 67, 54, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 13
+                            },
+                            padding: 15
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Distribucion de alumnos por nivel de rendimiento',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+
+        // GRAFICA DE LINEAS
+        var ctxLineas = document.getElementById('graficoLineas').getContext('2d');
+        var graficoLineas = new Chart(ctxLineas, {
+            type: 'line',
+            data: {
+                labels: nombresAlumnos,
+                datasets: [{
+                    label: 'Promedio del Alumno',
+                    data: promedios,
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                },
+                {
+                    label: 'Promedio Minimo Aprobatorio (7.0)',
+                    data: Array(promedios.length).fill(7.0),
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 2,
+                    borderDash: [10, 5],
+                    fill: false,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Comparacion de promedios vs nota minima aprobatoria',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

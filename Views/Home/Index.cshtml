@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Sistema de Gestión de Expedientes";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Sistema de Gestión de Expedientes Académicos</h1>
+    <h2 class="text-muted">Colegio San José</h2>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <p class="lead text-center">
+            Sistema web para la gestión de expedientes académicos, permitiendo el registro digital
+            de materias cursadas y calificaciones obtenidas por cada estudiante.
+        </p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Alumnos</h5>
+                <p class="card-text">
+                    Registre y administre la información de los alumnos del colegio.
+                </p>
+                <a asp-controller="Alumnos" asp-action="Index" class="btn btn-primary">
+                    Ir a Alumnos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Materias</h5>
+                <p class="card-text">
+                    Administre las materias ofrecidas por la institución y sus docentes.
+                </p>
+                <a asp-controller="Materias" asp-action="Index" class="btn btn-success">
+                    Ir a Materias
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Expedientes</h5>
+                <p class="card-text">
+                    Gestione los expedientes académicos y consulte las calificaciones.
+                </p>
+                <a asp-controller="Expedientes" asp-action="Index" class="btn btn-info">
+                    Ir a Expedientes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <a asp-controller="Expedientes" asp-action="PromediosPorAlumno" class="btn btn-lg btn-warning">
+        <i class="bi bi-graph-up"></i> Ver Promedios y Gráficas
+    </a>
+</div>

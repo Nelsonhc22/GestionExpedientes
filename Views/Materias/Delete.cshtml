@@ -1,0 +1,26 @@
+﻿@model GestionExpedientes.Models.Materia
+
+@{
+    ViewData["Title"] = "Eliminar Materia";
+}
+
+<h1>Eliminar</h1>
+
+<h3>¿Está seguro que desea eliminar esta materia?</h3>
+<div>
+    <h4>Materia</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Nombre de la Materia</dt>
+        <dd class="col-sm-10">@Model.NombreMateria</dd>
+
+        <dt class="col-sm-2">Docente</dt>
+        <dd class="col-sm-10">@Model.Docente</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MateriaId" />
+        <input type="submit" value="Eliminar" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+    </form>
+</div>

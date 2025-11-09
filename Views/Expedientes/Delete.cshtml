@@ -1,0 +1,32 @@
+﻿@model GestionExpedientes.Models.Expediente
+
+@{
+    ViewData["Title"] = "Eliminar Expediente";
+}
+
+<h1>Eliminar</h1>
+
+<h3>¿Está seguro que desea eliminar este expediente?</h3>
+<div>
+    <h4>Expediente</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Nombre Completo del Alumno</dt>
+        <dd class="col-sm-9">@Model.NombreAlumno</dd>
+
+        <dt class="col-sm-3">Nombre de la Materia</dt>
+        <dd class="col-sm-9">@Model.NombreMateria</dd>
+
+        <dt class="col-sm-3">Nota Final</dt>
+        <dd class="col-sm-9">@Model.NotaFinal</dd>
+
+        <dt class="col-sm-3">Observaciones</dt>
+        <dd class="col-sm-9">@Model.Observaciones</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="ExpedienteId" />
+        <input type="submit" value="Eliminar" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+    </form>
+</div>
